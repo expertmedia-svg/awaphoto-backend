@@ -102,6 +102,11 @@ initDb().then(() => {
   console.error('Database initialization failed:', err);
 });
 
+// Health Check
+app.get(['/health', '/api/health'], (req, res) => {
+  res.json({ status: 'UP', timestamp: new Date().toISOString() });
+});
+
 // Authentication
 app.post('/api/auth/login', async (req, res) => {
   const { username, password } = req.body;
