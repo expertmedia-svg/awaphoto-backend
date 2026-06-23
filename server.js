@@ -107,6 +107,48 @@ app.get(['/health', '/api/health'], (req, res) => {
   res.json({ status: 'UP', timestamp: new Date().toISOString() });
 });
 
+// Form Configurations API
+app.get('/api/form-configs', async (req, res) => {
+  try {
+    const rows = await dbAll('SELECT * FROM form_configs');
+    const configs = {};
+    rows.forEach(r => {
+      try {
+        configs[r.module] = JSON.parse(r.config_json);
+      } catch (e) {
+        configs[r.module] = {};
+      }
+    });
+    res.json(configs);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/form-configs/:module', authenticateToken, requireAdmin, async (req, res) => {
+  const { module } = req.params;
+  const { config } = req.body;
+  if (!config) {
+    return res.status(400).json({ error: 'Configuration manquante' });
+  }
+  try {
+    await dbRun(
+      'INSERT OR REPLACE INTO form_configs (module, config_json) VALUES (?, ?)',
+      [module, JSON.stringify(config)]
+    );
+    await logActivity(
+      req.user.username,
+      'form_configs',
+      module,
+      'update_form_config',
+      `Mise à jour de la configuration du formulaire ${module}`
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Authentication
 app.post('/api/auth/login', async (req, res) => {
   const { username, password } = req.body;

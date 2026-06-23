@@ -84,6 +84,13 @@ async function initDb() {
     )
   `);
 
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS form_configs (
+      module TEXT PRIMARY KEY,
+      config_json TEXT
+    )
+  `);
+
   // Seed default users
   const adminExists = await dbGet('SELECT * FROM users WHERE username = ?', ['admin']);
   if (!adminExists) {
@@ -139,6 +146,89 @@ async function initDb() {
       ]
     );
     console.log('Seeded FTP settings.');
+  }
+
+  // Seed default form configurations
+  const sinistreFormExists = await dbGet('SELECT * FROM form_configs WHERE module = ?', ['sinistre']);
+  if (!sinistreFormExists) {
+    const defaultConfig = {
+      'Pièce de déclaration': [
+        'Constat amiable',
+        'Attestation d’assurance',
+        'Visite technique recto',
+        'Visite technique verso',
+        'Carte grise',
+        'Déclaration de sinistre recto',
+        'Déclaration de sinistre verso',
+        'Autres pièces de déclaration'
+      ],
+      'Photo du véhicule': [
+        'Photo de face',
+        'Photo de profil droit',
+        'Photo de profil gauche',
+        'Photo arrière',
+        'Photo pare-brise avant',
+        'Photo pare-brise arrière',
+        'Photo vitre portière',
+        'Photo rétroviseur gauche',
+        'Photo rétroviseur droit',
+        'Autres photos'
+      ]
+    };
+    await dbRun(
+      'INSERT INTO form_configs (module, config_json) VALUES (?, ?)',
+      ['sinistre', JSON.stringify(defaultConfig)]
+    );
+    console.log('Seeded default sinistre form config.');
+  }
+
+  const productionFormExists = await dbGet('SELECT * FROM form_configs WHERE module = ?', ['production']);
+  if (!productionFormExists) {
+    const defaultConfig = {
+      'Pièce de déclaration': [
+        'Carte grise',
+        'Attestation d’assurance',
+        'Visite technique recto',
+        'Visite technique verso',
+        'Fiche de vérification de risque',
+        'Fiche de déclaration de risque'
+      ],
+      'Photo du véhicule': [
+        'Photo de face',
+        'Photo de profil droit',
+        'Photo de profil gauche',
+        'Photo arrière',
+        'Photo pare-brise avant',
+        'Photo pare-brise arrière',
+        'Photo vitre portière',
+        'Photo rétroviseur gauche',
+        'Photo rétroviseur droit',
+        'Autres photos'
+      ]
+    };
+    await dbRun(
+      'INSERT INTO form_configs (module, config_json) VALUES (?, ?)',
+      ['production', JSON.stringify(defaultConfig)]
+    );
+    console.log('Seeded default production form config.');
+  }
+
+  const chequeFormExists = await dbGet('SELECT * FROM form_configs WHERE module = ?', ['cheque']);
+  if (!chequeFormExists) {
+    const defaultConfig = {
+      'Pièce de réception': [
+        'Carte d’identité',
+        'Passeport'
+      ],
+      'Photo du chèque': [
+        'Photo du chèque'
+      ]
+    };
+    await dbRun(
+      'INSERT INTO form_configs (module, config_json) VALUES (?, ?)',
+      ['cheque', JSON.stringify(defaultConfig)]
+    );
+    console.log('Seeded default cheque form config.');
   }
 }
 
