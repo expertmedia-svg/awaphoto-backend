@@ -1,0 +1,5 @@
+node_modules/
+*.log
+*.db
+temp_uploads/
+.env
